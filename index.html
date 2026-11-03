@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Simulasi UTS Basis Data &mdash; Latihan A1 &amp; Soal Prediksi</title>
+    <meta
+      name="description"
+      content="Simulasi UTS Basis Data: 20 soal asli (A1) dan bank prediksi pilihan ganda plus esai yang disusun dari materi kuliah."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <span class="glow glow-top"></span>
+      <span class="shape shape-a"></span>
+      <span class="shape shape-b"></span>
+      <span class="shape shape-c"></span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <button class="btn-exit" id="btnExit" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8M10 12h9m0 0-3-3m3 3-3 3" />
+          </svg>
+          <span>Keluar</span>
+        </button>
+        <span class="brand-mark" id="brandMark" aria-hidden="true">BD</span>
+        <span class="brand-text" id="brandText">
+          <strong>Simulasi UTS</strong>
+          <small>Basis Data</small>
+        </span>
+      </div>
+
+      <div class="hud">
+        <span class="pill pill-timer" id="timerPill" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9.5V13l2.5 1.6M9.5 2.5h5" />
+          </svg>
+          <span id="timerText">00:30</span>
+        </span>
+        <span class="pill pill-streak" id="streakPill" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3c1.5 3-1.5 4.5-1.5 7A3.5 3.5 0 0 0 14 13c0-1.2-.6-2-.6-2 2 1.2 3.1 3 3.1 5a5.5 5.5 0 1 1-9-4.2C10 9.4 12.8 7.6 12 3Z" />
+          </svg>
+          <span id="streakText">0</span>
+        </span>
+        <span class="pill pill-score" id="scorePill" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" />
+          </svg>
+          <span id="scoreText">0</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="progress" id="progress" hidden>
+      <div class="progress__track"><span class="progress__fill" id="progressFill"></span></div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <main class="stage">
+      <!-- ============ PILIH BANK SOAL ============ -->
+      <section class="screen is-active" id="screenBanks">
+        <div class="hero">
+          <span class="hero-badge">Pilih bank soal</span>
+          <h1 class="hero-title">Simulasi UTS<br /><span>Basis Data</span></h1>
+          <p class="hero-sub">
+            Dua bank soal terpisah dan tidak dicampur. <strong>A1</strong> adalah 20 soal asli yang
+            sudah kita transkrip. <strong>Prediksi</strong> disusun dari slide di folder
+            <code>materi/</code>.
+          </p>
+          <div class="banks" id="bankList"></div>
+        </div>
+      </section>
+
+      <!-- ============ PILIH MODE ============ -->
+      <section class="screen" id="screenModes">
+        <div class="hero">
+          <button class="btn-line btn-back-hero" id="btnChangeBank" type="button">
+            Ganti bank soal
+          </button>
+          <h2 class="hero-title hero-title--sm" id="modeBankName">Latihan</h2>
+          <p class="hero-sub" id="modeBankNote"></p>
+
+          <div class="modes">
+            <button class="mode" data-mode="simulasi" type="button">
+              <span class="mode-tag">Rekomendasi</span>
+              <strong>Simulasi Ujian</strong>
+              <small id="modeSimNote">Batas waktu per soal, poin dihitung otomatis.</small>
+            </button>
+            <button class="mode" data-mode="latihan" type="button">
+              <strong>Latihan</strong>
+              <small>Tanpa batas waktu, umpan balik langsung di setiap soal.</small>
+            </button>
+            <button class="mode" data-mode="kunci" type="button">
+              <strong>Kunci Jawaban</strong>
+              <small>Buka seluruh soal beserta jawaban benarnya.</small>
+            </button>
+          </div>
+
+          <label class="switch" id="shuffleRow">
+            <input type="checkbox" id="shuffleInput" />
+            <span class="switch__box" aria-hidden="true"></span>
+            <span>Acak urutan soal (isi soal dan posisi opsi tetap sama)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ============ LAYAR KUIS ============ -->
+      <section class="screen" id="screenQuiz">
+        <div class="qwrap">
+          <span class="qbadge" id="qBadge">1 / 20</span>
+          <article class="qcard">
+            <span class="qtype" id="qType">Pilihan Ganda</span>
+            <p class="qtext" id="qText"></p>
+          </article>
+        </div>
+
+        <div class="gap"></div>
+
+        <div class="options" id="options" role="group" aria-label="Pilihan jawaban"></div>
+
+        <div class="essay" id="essayBox" hidden>
+          <textarea
+            id="essayInput"
+            class="essay__input"
+            rows="5"
+            placeholder="Tulis jawabanmu di sini..."
+          ></textarea>
+          <button class="btn btn-solid essay__reveal" id="btnReveal" type="button">
+            Lihat jawaban pembanding
+          </button>
+          <div class="keybox" id="keyBox" hidden>
+            <span class="keybox__label">Kunci / poin penting</span>
+            <div class="keybox__body" id="keyBody"></div>
+            <p class="essay__ask">Seberapa sesuai jawabanmu dengan poin di atas?</p>
+            <div class="selfgrade">
+              <button class="grade grade--full" data-ratio="1" type="button">Sesuai</button>
+              <button class="grade grade--part" data-ratio="0.5" type="button">Sebagian</button>
+              <button class="grade grade--none" data-ratio="0" type="button">Belum sesuai</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <span class="feedback__label" id="feedbackLabel"></span>
+          <button class="btn btn-ghost" id="btnNext" type="button" hidden>Lanjut</button>
+        </div>
+      </section>
+
+      <!-- ============ LAYAR HASIL ============ -->
+      <section class="screen" id="screenResult">
+        <div class="result">
+          <span class="hero-badge" id="resultBadge">Selesai</span>
+          <div class="ring" id="scoreRing">
+            <div class="ring__inner">
+              <strong id="resultPercent">0%</strong>
+              <small id="resultCorrect">0 dari 20 benar</small>
+            </div>
+          </div>
+
+          <div class="stats" id="resultStats"></div>
+
+          <div class="row-btns">
+            <button class="btn btn-solid" id="btnRetry" type="button">Ulangi Sesi Ini</button>
+            <button class="btn btn-line" id="btnReviewWrong" type="button">Bahas yang Salah</button>
+            <button class="btn btn-line" id="btnReviewAll" type="button">Lihat Semua Kunci</button>
+            <button class="btn btn-line" id="btnToBanks" type="button">Ganti Bank Soal</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LAYAR REVIEW / KUNCI ============ -->
+      <section class="screen" id="screenReview">
+        <div class="review-head">
+          <button class="btn btn-line btn-back" id="btnBack" type="button">Kembali</button>
+          <div class="chips" id="reviewChips">
+            <button class="chip is-on" data-filter="all" type="button">Semua</button>
+            <button class="chip" data-filter="wrong" type="button">Salah</button>
+            <button class="chip" data-filter="correct" type="button">Benar</button>
+          </div>
+        </div>
+        <div class="review" id="reviewList"></div>
+      </section>
+    </main>
+
+    <footer class="dock" id="dock" hidden>
+      <button class="power" data-power="fifty" type="button" title="Buang dua opsi yang salah">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="6" width="8" height="12" rx="2" />
+          <rect x="13" y="6" width="8" height="12" rx="2" />
+        </svg>
+        <span class="power__count" id="countFifty">2</span>
+      </button>
+      <button class="power" data-power="skip" type="button" title="Lewati soal tanpa dinilai">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3c3 2.4 4.5 5.4 4.5 9 0 2.4-1 4.4-2.5 5.7v2.3h-4v-2.3C8.5 16.4 7.5 14.4 7.5 12c0-3.6 1.5-6.6 4.5-9Z" />
+          <path d="M9 9 6 6M15 9l3-3" />
+        </svg>
+        <span class="power__count" id="countSkip">2</span>
+      </button>
+      <button class="power" data-power="double" type="button" title="Poin ganda pada soal berikutnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l7 4v6c0 4-3 6.6-7 8-4-1.4-7-4-7-8V7l7-4Z" />
+        </svg>
+        <span class="power__count" id="countDouble">2</span>
+      </button>
+    </footer>
+
+    <!-- ============ MODAL KONFIRMASI KELUAR ============ -->
+    <div class="modal" id="modal" hidden>
+      <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h3 class="modal__title" id="modalTitle">Keluar dari sesi?</h3>
+        <p class="modal__text" id="modalText">
+          Progres sesi ini belum tersimpan. Jawaban yang sudah diisi akan hilang.
+        </p>
+        <div class="modal__btns">
+          <button class="btn btn-solid" id="modalStay" type="button">Lanjut mengerjakan</button>
+          <button class="btn btn-line" id="modalFinish" type="button">Selesaikan &amp; lihat hasil</button>
+          <button class="btn btn-line btn-danger" id="modalQuit" type="button">
+            Keluar, buang progres
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="prediction.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
